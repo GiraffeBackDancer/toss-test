@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>후원 매칭 테스트</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1533);--ink:light-dark(#14264f,#edf1ff);--mut:light-dark(#53628a,#a9b6da);--line:light-dark(#c3cfe8,#34467c);--soft:light-dark(#eef3fc,#142350);--blue:#2147a0;--red:light-dark(#b3261e,#ff9d94)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.w{max-width:640px;margin:auto;padding-inline:16px}
+h1{font-size:26px;line-height:1.25;margin:0}h2{font-size:20px;margin:28px 0 8px}p{margin:0}.m{color:var(--mut);font-size:15px}
+header{background:var(--blue);color:#fff;padding-top:16px}header p{font-size:14px;color:#d9e4fa;margin-top:6px}
+nav{display:flex;margin-top:14px}nav button{flex:1;border:0;border-radius:0;background:transparent;color:#fff;padding-inline:2px;min-height:50px}
+nav button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+main{padding-bottom:90px}form,.st{display:grid;gap:12px}
+label{font-weight:600;display:grid;gap:4px}
+input,select,button{font:inherit;color:inherit;min-height:46px;border-radius:6px}
+input,select{width:100%;padding:8px 12px;border:1px solid var(--line);background:var(--bg)}
+button{border:1px solid var(--line);background:var(--bg);padding:8px 14px;font-weight:600;cursor:pointer}
+button.p{background:var(--blue);border-color:var(--blue);color:#fff}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid #f2a900;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.item{border-top:1px solid var(--line);padding-block:14px;display:grid;gap:8px}
+.amt{font-size:20px;font-weight:700}.tag{background:#d9e4fa;color:#14264f;border-radius:4px;padding:1px 8px;font-size:14px;font-weight:600}
+.box{background:var(--soft);border-radius:6px;padding:16px;display:grid;gap:10px}
+.end{text-align:center;padding:40px 0;display:grid;gap:12px}.end h2{margin:0;font-size:24px}
+#toast{position:fixed;inset:auto 16px 16px;margin:auto;max-width:480px;background:var(--ink);color:var(--bg);border-radius:6px;padding:12px 16px;font-weight:600}
+#net{color:var(--red);font-weight:600;padding-top:16px}
+</style></head><body>
+<header><div class="w"><h1>후원 매칭 테스트</h1><p>기능 시험용 페이지예요. 실제 모금이 아니니 가짜 이름과 가짜 계좌만 넣고, 송금은 하지 마세요.</p>
+<nav aria-label="화면"><button data-t="jr">후배</button><button data-t="sr">선배</button><button data-t="fund">전체 후원</button><button data-t="ad">관리자</button></nav></div></header>
+<main class="w"><p id="net" role="alert" hidden></p>
+<section id="jr"><div id="jrList"></div>
+<form id="fReq"><h2>택시비 신청</h2>
+<label for="rName">이름 (가짜로)<input id="rName" maxlength="20" value="김후배" required></label>
+<label for="rYear">학번 앞 두 자리<input id="rYear" inputmode="numeric" maxlength="2" value="24" required></label>
+<label for="rAmt">영수증 금액 (원, 최대 3만 원)<input id="rAmt" inputmode="numeric" value="14800" required></label>
+<label for="rRide">영수증 날짜와 시간<input id="rRide" type="datetime-local" required></label>
+<label for="rBank">은행<select id="rBank"><option>국민<option>토스뱅크<option>카카오뱅크<option>신한<option>우리<option>하나<option>농협<option>기업<option>케이뱅크</select></label>
+<label for="rAcct">계좌번호 (가짜로)<input id="rAcct" inputmode="numeric" autocomplete="off" value="11112222333344" required></label>
+<button class="p">신청하기</button><p class="m">이번 테스트에서는 영수증 사진 대신 금액과 시간만 넣어요.</p></form></section>
+<section id="sr" hidden><div id="srMine"></div><h2>도움을 기다리는 후배</h2><div id="srOpen"></div></section>
+<section id="fund" hidden><div id="fundInfo"></div>
+<form id="fPledge" hidden><h2>후원 신청</h2><label for="pName">입금자 이름 (가짜로)<input id="pName" maxlength="20" value="이선배" required></label>
+<label for="pAmt">금액 (원)<input id="pAmt" inputmode="numeric" value="50000" required></label><button class="p">신청하고 계좌 보기</button></form></section>
+<section id="ad" hidden><form id="fAdmin"><h2>관리자 확인</h2><label for="code">관리자 코드<input id="code" type="password" autocomplete="off" required></label><button class="p">들어가기</button></form>
+<div id="adInfo"></div>
+<div id="adTools" class="st" hidden><h2>직접 들어온 입금</h2><form id="fDirect"><label for="dAmt">금액 (원)<input id="dAmt" inputmode="numeric" required></label><button>기록하기</button></form>
+<h2>설정</h2><div class="row" id="adSet"></div><div><button id="reset">테스트 데이터 모두 지우기</button></div></div></section>
+</main><div id="toast" role="status" hidden></div>
+<script>
+{
+// 브라우저에 공개해도 되는 값입니다. secret 키나 service_role 키는 절대 넣지 마세요.
+const URL_='https://zsqwfusbhjsiilpogmza.supabase.co',KEY='sb_publishable_K8DKaZ6YlG3EEqmWsLYFHg_Rx-1LtCf';
+const $=i=>document.getElementById(i),won=n=>Number(n).toLocaleString('ko-KR')+'원';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),num=i=>+$(i).value.replace(/[^\d]/g,'');
+let token,tab='jr',B=null,code='',tt,sure=0;
+try{token=localStorage.getItem('sp_token')}catch{}
+if(!token){token=[...crypto.getRandomValues(new Uint8Array(24))].map(x=>x.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('sp_token',token)}catch{}}
+const say=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3500)};
+async function rpc(fn,args){
+ let r;try{r=await fetch(URL_+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(args),signal:AbortSignal.timeout(12000)})}
+ catch{throw{net:'서버에 연결하지 못했어요. 인터넷을 확인해 주세요.'}}
+ const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch{}
+ if(!r.ok)throw j?.code=='P0001'?{msg:j.message}:{net:j?.code=='PGRST202'?'데이터베이스 설정이 아직 안 됐어요. setup.sql을 먼저 실행해 주세요.':'서버 오류가 났어요. ('+(j?.code||r.status)+')'};
+ return j;
+}
+const put=(id,h)=>{if($(id)._h!==h){$(id).innerHTML=h;$(id)._h=h}};
+const ST={review:'영수증 확인 중',open:'선배를 기다리는 중',matched:'선배가 송금 준비 중',sent:'송금했다고 해요',done:'수령 완료',rejected:'반려됨'};
+const till=t=>new Date(t).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'})+'까지';
+const pay=x=>`<p>${esc(x.bank)} <b>${esc(x.acct)}</b>, ${till(x.until)}</p><div class="row"><button class="p" data-a="toss" data-bank="${esc(x.bank)}" data-acct="${esc(x.acct)}" data-amt="${+x.amount}">토스로 보내기</button><button data-a="copy" data-acct="${esc(x.acct)}">계좌번호 복사</button></div>`;
+const btn=(a,id,l,p)=>`<button ${p?'class="p"':''} data-a="step" data-s="${a}" data-id="${esc(id)}">${l}</button>`;
+function draw(){
+ const f=B.fund,m=f.mine;
+ put('jrList',B.junior.length?'<h2>내 신청</h2>'+B.junior.map(r=>`<div class="item"><div class="row"><span class="amt">${won(r.amount)}</span><span class="tag">${ST[r.status]}</span></div>${r.status=='sent'?`<div class="row">${btn('done',r.id,'받았어요',1)}${btn('nope',r.id,'아직 안 들어왔어요')}</div>`:''}</div>`).join(''):'');
+ $('fReq').hidden=B.junior.some(r=>!['done','rejected'].includes(r.status));
+ put('srMine',B.senior.length?'<h2>내가 맡은 후배</h2>'+B.senior.map(r=>`<div class="item"><div class="row"><span class="amt">${won(r.amount)}</span><span>${esc(r.year)}학번 ${esc(r.name)}</span><span class="tag">${ST[r.status]}</span></div>${r.acct?pay(r)+`<div class="row">${btn('sent',r.id,'송금했어요')}${btn('back',r.id,'다른 선배에게 넘기기')}</div>`:''}</div>`).join(''):'');
+ put('srOpen',B.open.length?B.open.map(r=>`<div class="item"><div class="row"><span class="amt">${won(r.amount)}</span><span>${esc(r.year)}학번 ${esc(r.name)}</span></div><div>${r.mine?'<span class="m">내가 올린 신청이에요</span>':`<button class="p" data-a="take" data-id="${esc(r.id)}">제가 보낼게요</button>`}</div></div>`).join(''):'<p class="m">지금 기다리는 신청이 없어요. 새 신청은 자동으로 나타나요.</p>');
+ put('fundInfo',f.closed?'<div class="end"><h2>선배님들의 성원 덕분에 후원이 마감되었습니다.</h2><p><b>더 이상 입금하지 말아 주세요.</b></p><p>기타 자재, 식음료 후원은 개별 연락 부탁드립니다.</p></div>':
+  `<h2>${won(f.remain)} 남았어요</h2><p class="m">입금 확인 ${won(f.ok)}, 입금 대기 ${won(f.hold)}, 자동 마감 ${won(f.cap)}</p>`+(m?`<div class="box" style="margin-top:14px"><b>${won(m.amount)} 신청됨</b>${m.acct?pay(m)+`<div class="row">${btn('pledge_sent',m.id,'보냈어요')}${btn('pledge_cancel',m.id,'신청 취소')}</div>`:'<p>학생회가 입금을 확인하고 있어요.</p>'}</div>`:f.remain<10000?'<p>남은 한도가 모두 신청됐어요. 취소되면 다시 열려요.</p>':''));
+ $('fPledge').hidden=f.closed||!!m||f.remain<10000;
+}
+function drawAdmin(a){
+ $('fAdmin').hidden=true;$('adTools').hidden=false;
+ put('adInfo',`<h2>${a.ok>a.cap?won(a.ok-a.cap)+' 초과':a.closed?'마감 상태':'모금 중'}</h2><p class="m">입금 확인 ${won(a.ok)}, 입금 대기 ${won(a.hold)}</p><h2>영수증 확인</h2>${a.review.map(r=>`<div class="item"><div class="row"><span class="amt">${won(r.amount)}</span><span>${esc(r.year)}학번 ${esc(r.name)}, ${esc(r.ride)}</span>${r.dup?'<span class="tag">중복 의심</span>':''}</div><div class="row"><button class="p" data-a="adm" data-s="pass" data-id="${esc(r.id)}">승인</button><button data-a="adm" data-s="reject" data-id="${esc(r.id)}">반려</button></div></div>`).join('')||'<p class="m">확인할 신청이 없어요.</p>'}<h2>입금 대기</h2>${a.pledges.map(r=>`<div class="item"><div class="row"><span class="amt">${won(r.amount)}</span><span>${esc(r.name)}${r.status=='sent'?', 보냈다고 해요':''}</span></div><div class="row"><button class="p" data-a="adm" data-s="pledge_ok" data-amt="${+r.amount}" data-id="${esc(r.id)}">이 금액으로 입금 확인</button><button data-a="adm" data-s="pledge_void" data-id="${esc(r.id)}">취소</button></div></div>`).join('')||'<p class="m">대기 중인 입금이 없어요.</p>'}`);
+ put('adSet',`<button data-a="adm" data-s="close">${a.manual?'마감 풀기':'지금 바로 마감하기'}</button><button data-a="adm" data-s="include">매칭 금액 합산: ${a.include?'켜짐':'꺼짐'}</button>`);
+}
+let busy=false,again=false;
+async function load(){
+ if(busy){again=true;return}busy=true;
+ try{B=await rpc('sp_board',{p_token:token});draw();if(code&&tab=='ad')drawAdmin(await rpc('sp_admin',{p_code:code}));$('net').hidden=true}
+ catch(e){$('net').textContent=e.net||e.msg||'화면을 불러오지 못했어요.';$('net').hidden=false}
+ busy=false;if(again){again=false;load()}
+}
+async function act(b,fn,args,ok){
+ if(b)b.disabled=true;let good=false;
+ try{await rpc(fn,args);good=true;if(ok)say(ok)}catch(e){say(e.msg||e.net||'다시 시도해 주세요.')}
+ if(b)b.disabled=false;await load();return good;
+}
+function show(t){tab=t;for(const s of['jr','sr','fund','ad'])$(s).hidden=s!=t;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==t));load()}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.t)return show(d.t);
+ if(d.a=='take')act(b,'sp_take',{p_token:token,p_id:d.id},'맡았어요. 30분 안에 보내 주세요.');
+ if(d.a=='step')act(b,'sp_step',{p_token:token,p_id:d.id,p_action:d.s},'반영했어요.');
+ if(d.a=='adm')act(b,'sp_admin_act',{p_code:code,p_action:d.s,p_id:d.id||null,p_amount:d.amt?+d.amt:null},'반영했어요.');
+ if(d.a=='copy')navigator.clipboard.writeText(d.acct).then(()=>say('계좌번호를 복사했어요.'),()=>say('길게 눌러 직접 복사해 주세요.'));
+ if(d.a=='toss')location.href='supertoss://send?amount='+d.amt+'&bank='+encodeURIComponent(d.bank)+'&accountNo='+d.acct+'&origin=qr';
+ if(b.id=='reset'){if(Date.now()-sure>5000){sure=Date.now();return say('한 번 더 누르면 모두 지워져요.')}sure=0;act(b,'sp_admin_act',{p_code:code,p_action:'reset'},'모두 지웠어요.')}
+});
+const on=(id,f)=>$(id).addEventListener('submit',e=>{e.preventDefault();f(e.submitter)});
+on('fReq',b=>act(b,'sp_request',{p_token:token,p_name:$('rName').value,p_year:$('rYear').value,p_amount:num('rAmt'),p_bank:$('rBank').value,p_acct:$('rAcct').value,p_ride:$('rRide').value},'신청했어요. 관리자가 승인하면 선배에게 보여요.'));
+on('fPledge',b=>act(b,'sp_pledge',{p_token:token,p_name:$('pName').value,p_amount:num('pAmt')},'자리를 잡아뒀어요.'));
+on('fDirect',async b=>{if(await act(b,'sp_admin_act',{p_code:code,p_action:'direct',p_amount:num('dAmt')},'기록했어요.'))$('dAmt').value=''});
+on('fAdmin',async()=>{const c=$('code').value.trim();try{drawAdmin(await rpc('sp_admin',{p_code:c}));code=c;$('code').value=''}catch(e){say(e.msg||e.net)}});
+const n=new Date();n.setMinutes(n.getMinutes()-n.getTimezoneOffset());$('rRide').value=n.toISOString().slice(0,16);
+setInterval(()=>{if(!document.hidden)load()},4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+show('jr');
+}
+</script></body></html>
