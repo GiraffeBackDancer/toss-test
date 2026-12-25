@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>토스 송금 버튼 테스트</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1130);--ink:light-dark(#10163a,#eef0ff);--mut:light-dark(#555c7d,#aab1d6);--line:light-dark(#b9c0dd,#444d82);--soft:light-dark(#eef1ff,#171e48)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
+main{max-width:520px;margin:auto;padding:24px 16px 48px;display:grid;gap:16px}
+h1{font-size:28px;line-height:1.2;margin:0}h2{font-size:20px;margin:12px 0 0}p{margin:0}.m{color:var(--mut);font-size:15px}
+label{font-weight:600;display:grid;gap:4px}
+input,select{font:inherit;width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit}
+.b{display:grid;place-items:center;width:100%;min-height:52px;padding:10px;border:1px solid #1f3fd1;border-radius:8px;background:#1f3fd1;color:#fff;font:inherit;font-weight:700;text-decoration:none;text-align:center;cursor:pointer}
+.b.s{background:var(--bg);color:inherit;border-color:var(--line)}
+:focus-visible{outline:3px solid #ffd84a;outline-offset:2px}
+#msg{background:var(--soft);border-radius:8px;padding:12px;font-weight:600}
+</style></head><body><main>
+<h1>토스 송금 버튼 테스트</h1>
+<p>본인 계좌를 넣고 버튼을 눌러 보세요. 토스에서 계좌와 금액이 채워졌는지만 보고, 송금은 하지 않고 닫으면 돼요.</p>
+<p class="m">입력한 내용은 저장되거나 서버로 전송되지 않고, 버튼을 누를 때 토스 앱에만 전달돼요.</p>
+<label for="bank">은행<select id="bank"><option>토스뱅크<option>카카오뱅크<option>국민<option>신한<option>우리<option>하나<option>농협<option>기업<option>케이뱅크<option>새마을<option>신협<option>우체국<option>SC제일<option>부산<option>대구<option>광주<option>전북<option>경남<option>제주<option>수협</select></label>
+<label for="acc">계좌번호<input id="acc" inputmode="numeric" autocomplete="off" placeholder="숫자만"></label>
+<label for="amt">금액 (원)<input id="amt" inputmode="numeric" autocomplete="off" value="1000"></label>
+<p id="msg" role="status">계좌번호를 넣고 방법 1부터 눌러 보세요.</p>
+<a class="b" id="t1" data-n="방법 1" href="#">방법 1: 계좌와 금액 채워서 열기</a>
+<a class="b s" id="t2" data-n="방법 2" href="#">방법 2: 다른 형식으로 열기</a>
+<button class="b s" id="t3">방법 3: 계좌번호 복사하고 토스 열기</button>
+<h2>확인할 것</h2>
+<p>토스가 열렸나요? 은행, 계좌번호, 금액이 각각 맞게 들어갔나요? 방법 번호와 함께 휴대폰 기종도 적어 두세요.</p>
+<p class="m">카카오톡이나 인스타그램 안에서 열면 막힐 수 있어요. 사파리나 크롬에서 먼저 시험하고, 그다음 카카오톡에서도 눌러 보세요.</p>
+</main><script>
+{
+const $=i=>document.getElementById(i),dig=i=>$(i).value.replace(/\D/g,''),say=t=>$('msg').textContent=t;
+let timer;
+const link=qr=>'supertoss://send?'+[['amount',dig('amt')],['bank',$('bank').value],['accountNo',dig('acc')],...(qr?[['origin','qr']]:[])].map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+const ready=()=>{if(dig('acc').length<8){say('계좌번호를 먼저 넣어 주세요.');$('acc').focus();return false}if(!+dig('amt')){say('금액을 넣어 주세요.');$('amt').focus();return false}return true};
+const watch=n=>{clearTimeout(timer);say(n+'으로 여는 중이에요.');timer=setTimeout(()=>{if(!document.hidden)say(n+': 토스가 열리지 않은 것 같아요. 앱이 설치돼 있는지 확인하고 다음 방법을 눌러 보세요.')},3000)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(timer);say('다른 앱으로 넘어갔다 왔어요. 토스에 계좌와 금액이 채워져 있었나요?')}});
+for(const[i,q]of[['t1',true],['t2',false]])$(i).addEventListener('click',e=>{if(!ready())return e.preventDefault();e.currentTarget.href=link(q);watch(e.currentTarget.dataset.n)});
+$('t3').addEventListener('click',async()=>{if(!ready())return;try{await navigator.clipboard.writeText(dig('acc'))}catch{say('복사가 막혔어요. 계좌번호를 길게 눌러 직접 복사해 주세요.');return}watch('방법 3');location.href='supertoss://'});
+}
+</script></body></html>
